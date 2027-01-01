@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Six Seven 2027 · Speedrun Amigos</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #13151a;
+      color: #e8eaed;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 410px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .game-canvas {
+      position: relative;
+      width: 100%;
+      height: 335px;
+      background: linear-gradient(180deg, #0b1128 0%, #131d42 60%, #1a2856 100%);
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid #2b3448;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      image-rendering: pixelated;
+    }
+
+    .shake {
+      animation: shakeAnim 0.08s infinite;
+    }
+
+    @keyframes shakeAnim {
+      0% { transform: translate(2px, 1px); }
+      25% { transform: translate(-2px, -1px); }
+      50% { transform: translate(-2px, 2px); }
+      75% { transform: translate(2px, -2px); }
+      100% { transform: translate(0, 0); }
+    }
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Six Seven 2027 · Speedrun Amigos</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #13151a;
+      color: #e8eaed;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 410px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .game-canvas {
+      position: relative;
+      width: 100%;
+      height: 335px;
+      background: linear-gradient(180deg, #0b1128 0%, #131d42 60%, #1a2856 100%);
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid #2b3448;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      image-rendering: pixelated;
+    }
+
+    .shake {
+      animation: shakeAnim 0.08s infinite;
+    }
+
+    @keyframes shakeAnim {
+      0% { transform: translate(2px, 1px); }
+      25% { transform: translate(-2px, -1px); }
+      50% { transform: translate(-2px, 2px); }
+      75% { transform: translate(2px, -2px); }
+      100% { transform: translate(0, 0); }
+    }
+    .stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 45px 80px, #fff, transparent),
+        radial-gradient(2px 2px at 175px 65px, #fff, transparent),
+        radial-gradient(2px 2px at 260px 85px, #ffe699, transparent),
+        radial-gradient(2px 2px at 345px 70px, #fff, transparent),
+        radial-gradient(2px 2px at 140px 115px, #a8dadc, transparent);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .pixel-moon {
+      position: absolute;
+      top: 62px;
+      left: 98px;
+      width: 44px;
+      height: 44px;
+      background: #fff9db;
+      box-shadow: 0 0 0 8px rgba(255, 249, 219, 0.2), 0 0 28px 10px rgba(255, 243, 176, 0.45);
+      z-index: 2;
+    }
+
+    .city-skyline {
+      position: absolute;
+      bottom: 22px;
+      left: 0;
+      right: 0;
+      height: 175px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .bldg {
+      position: absolute;
+      bottom: 0;
+      background: #101730;
+      border-top: 3px solid #1d2952;
+    }
+
+    .b1 { left: 0; width: 58px; height: 145px; background: #131c3a; }
+    .b2 { left: 52px; width: 66px; height: 168px; background: #0e152c; }
+    .b3 { left: 112px; width: 60px; height: 118px; background: #162144; }
+    .b4 { right: 115px; width: 64px; height: 132px; background: #111936; }
+    .b5 { right: 56px; width: 68px; height: 158px; background: #0d1329; }
+    .b6 { right: 0; width: 62px; height: 140px; background: #151f40; }
+
+    .win {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #ffd166;
+    }
+    .win.blue { background: #4cc9f0; }
+
+    .ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      background: #0a0f22;
+      border-top: 3px solid #243366;
+      z-index: 4;
+    }
+    .hud-top {
+      position: relative;
+      z-index: 20;
+      margin: 10px 10px 0;
+      display: flex;
+      gap: 4px;
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: 900;
+    }
+
+    .hud-box-left {
+      flex: 1.25;
+      background: #141b33;
+      border: 2px solid #ffd166;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hud-lvl-title {
+      font-size: 0.68rem;
+      color: #ffd166;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-lvl-sub {
+      font-size: 0.64rem;
+      color: #ff595e;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .hud-box-right {
+      flex: 1;
+      background: #0d162c;
+      border: 2px solid #00b4d8;
+      padding: 6px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hud-time-line { font-size: 0.76rem; color: #ffffff; }
+    .hud-rec-line { font-size: 0.64rem; color: #a8dadc; margin-top: 2px; }
+
+    .year-prefix {
+      position: absolute;
+      left: 72px;
+      bottom: 102px;
+      z-index: 12;
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: 900;
+      font-size: 2.35rem;
+      color: #ffffff;
+      text-shadow: 3px 3px 0 #090d1c;
+      letter-spacing: 1px;
+    }
+
+    .year-prefix::before {
+      content: '';
+      display: inline-block;
+      width: 24px;
+      height: 5px;
+      background: #ffffff;
+      vertical-align: middle;
+      margin-right: 4px;
+      box-shadow: 2px 2px 0 #090d1c;
+    }
+    .cat-character {
+      position: absolute;
+      right: 48px;
+      bottom: 22px;
+      width: 118px;
+      height: 205px;
+      z-index: 10;
+    }
+
+    .cat-ear-l, .cat-ear-r {
+      position: absolute;
+      top: 0;
+      width: 26px;
+      height: 22px;
+      background: #c89d74;
+      border: 3px solid #5c3d24;
+      border-bottom: none;
+    }
+    .cat-ear-l { left: 8px; }
+    .cat-ear-r { right: 8px; }
+
+    .cat-head {
+      position: absolute;
+      top: 18px;
+      left: 4px;
+      width: 110px;
+      height: 76px;
+      background: #e6ccb2;
+      border: 3px solid #5c3d24;
+      box-shadow: inset 0 14px 0 #c89d74, inset -8px 0 0 #bfa084;
+    }
+
+    .cat-stripes {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 4px;
+    }
+    .cat-stripes span { width: 4px; height: 11px; background: #6f4e37; }
+
+    .cat-brow-l, .cat-brow-r { position: absolute; top: 22px; width: 26px; height: 5px; background: #4a301d; }
+    .cat-brow-l { left: 14px; transform: rotate(14deg); }
+    .cat-brow-r { right: 14px; transform: rotate(-14deg); }
+
+    .cat-eye-l, .cat-eye-r { position: absolute; top: 30px; width: 22px; height: 11px; background: #fff; border: 2px solid #2b1a0e; }
+    .cat-eye-l { left: 16px; }
+    .cat-eye-r { right: 16px; }
+    .cat-eye-l::after, .cat-eye-r::after { content: ''; position: absolute; top: 1px; right: 3px; width: 8px; height: 7px; background: #1f140c; }
+
+    .cat-nose { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); width: 10px; height: 7px; background: #e07a7a; }
+    .cat-smirk { position: absolute; top: 53px; left: 44px; width: 26px; height: 9px; border-bottom: 3px solid #4a301d; border-right: 3px solid #4a301d; transform: rotate(-8deg); }
+
+    .cat-torso {
+      position: absolute;
+      top: 91px;
+      left: 16px;
+      width: 86px;
+      height: 114px;
+      background: #e6ccb2;
+      border: 3px solid #5c3d24;
+      border-bottom: none;
+      box-shadow: inset -10px 0 0 #c89d74;
+    }
+
+    .paw-holder {
+      position: absolute;
+      top: 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.06s ease-out;
+      z-index: 15;
+    }
+    .paw-holder.left-paw { left: -6px; }
+    .paw-holder.right-paw { right: -10px; }
+
+    .paw-digit { font-family: 'Courier New', Courier, monospace; font-weight: 900; font-size: 2.15rem; color: #ffd166; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000; line-height: 0.95; margin-bottom: -4px; }
+    .paw-holder.right-paw .paw-digit { color: #ffffff; }
+    .paw-mitt { width: 28px; height: 24px; background: #f5ebe0; border: 3px solid #5c3d24; display: flex; justify-content: space-evenly; align-items: flex-end; padding-bottom: 2px; }
+    .paw-mitt span { width: 2px; height: 6px; background: #8c6239; }
+    .paw-up { transform: translateY(-22px); }
+    .paw-down { transform: translateY(14px); }
+    .win-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 17, 40, 0.88);
+      z-index: 30;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 64px 14px 12px;
+    }
+
+    .boom-title { font-family: 'Courier New', Courier, monospace; font-weight: 900; font-size: 1.45rem; color: #ffd166; text-shadow: 2px 2px 0 #ff006e; margin-bottom: 8px; text-align: center; }
+    .boom-sub { font-size: 0.88rem; color: #a8dadc; text-align: center; margin-bottom: 10px; }
+
+    .level-dropdown { width: 100%; background: #1e2128; color: #e8eaed; border: 1px solid #3c4043; border-radius: 12px; padding: 13px 16px; font-size: 0.95rem; font-weight: 600; outline: none; cursor: pointer; }
+    .pills-row { display: flex; gap: 10px; }
+    .pill-badge { background: #1e2128; border: 1px solid #2e323b; border-radius: 999px; padding: 7px 14px; font-size: 0.85rem; color: #bdc1c6; }
+    .pill-badge b { color: #ffffff; }
+    .progress-header { display: flex; justify-content: space-between; font-size: 0.88rem; color: #bdc1c6; margin-bottom: 6px; }
+    .progress-header b { color: #ffffff; }
+    .progress-track { width: 100%; height: 8px; background: #282c34; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: #a8c7fa; border-radius: 999px; transition: width 0.06s linear; }
+    .action-row { display: flex; gap: 10px; align-items: center; }
+    .btn-action { flex: 1; background: #a8c7fa; color: #062e6f; border: none; border-radius: 999px; padding: 13px 14px; font-size: 0.94rem; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .btn-action:active { transform: scale(0.97); }
+    .btn-action:disabled, .btn-reset-circle:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-reset-circle { width: 46px; height: 46px; border-radius: 50%; background: #1e2128; color: #e8eaed; border: 1px solid #3c4043; font-size: 1.15rem; cursor: pointer; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+    .btn-open-card { display: none; background: #1e2128; color: #ffd166; border: 1px solid #ffd166; border-radius: 999px; padding: 13px 16px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    .particle { position: absolute; width: 8px; height: 8px; z-index: 40; pointer-events: none; }
+  </style>
+</head>
+    .win-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 17, 40, 0.88);
+      z-index: 30;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 64px 14px 12px;
+    }
+
+    .boom-title { font-family: 'Courier New', Courier, monospace; font-weight: 900; font-size: 1.45rem; color: #ffd166; text-shadow: 2px 2px 0 #ff006e; margin-bottom: 8px; text-align: center; }
+    .boom-sub { font-size: 0.88rem; color: #a8dadc; text-align: center; margin-bottom: 10px; }
+
+    .level-dropdown { width: 100%; background: #1e2128; color: #e8eaed; border: 1px solid #3c4043; border-radius: 12px; padding: 13px 16px; font-size: 0.95rem; font-weight: 600; outline: none; cursor: pointer; }
+    .pills-row { display: flex; gap: 10px; }
+    .pill-badge { background: #1e2128; border: 1px solid #2e323b; border-radius: 999px; padding: 7px 14px; font-size: 0.85rem; color: #bdc1c6; }
+    .pill-badge b { color: #ffffff; }
+    .progress-header { display: flex; justify-content: space-between; font-size: 0.88rem; color: #bdc1c6; margin-bottom: 6px; }
+    .progress-header b { color: #ffffff; }
+    .progress-track { width: 100%; height: 8px; background: #282c34; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: #a8c7fa; border-radius: 999px; transition: width 0.06s linear; }
+    .action-row { display: flex; gap: 10px; align-items: center; }
+    .btn-action { flex: 1; background: #a8c7fa; color: #062e6f; border: none; border-radius: 999px; padding: 13px 14px; font-size: 0.94rem; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .btn-action:active { transform: scale(0.97); }
+    .btn-action:disabled, .btn-reset-circle:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-reset-circle { width: 46px; height: 46px; border-radius: 50%; background: #1e2128; color: #e8eaed; border: 1px solid #3c4043; font-size: 1.15rem; cursor: pointer; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+    .btn-open-card { display: none; background: #1e2128; color: #ffd166; border: 1px solid #ffd166; border-radius: 999px; padding: 13px 16px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    .particle { position: absolute; width: 8px; height: 8px; z-index: 40; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="game-canvas" id="gameCanvas">
+      <div class="stars"></div>
+      <div class="pixel-moon"></div>
+
+      <div class="city-skyline">
+        <div class="bldg b1">
+          <div class="win" style="top:18px; left:14px;"></div>
+          <div class="win blue" style="top:36px; left:34px;"></div>
+          <div class="win" style="top:64px; left:14px;"></div>
+          <div class="win" style="top:92px; left:34px;"></div>
+        </div>
+        <div class="bldg b2">
+          <div class="win blue" style="top:16px; left:16px;"></div>
+          <div class="win" style="top:40px; left:40px;"></div>
+          <div class="win" style="top:72px; left:18px;"></div>
+        </div>
+        <div class="bldg b3">
+          <div class="win" style="top:20px; left:16px;"></div>
+          <div class="win blue" style="top:45px; left:36px;"></div>
+        </div>
+        <div class="bldg b4">
+          <div class="win blue" style="top:22px; left:14px;"></div>
+          <div class="win" style="top:50px; left:38px;"></div>
+        </div>
+        <div class="bldg b5">
+          <div class="win" style="top:18px; left:18px;"></div>
+          <div class="win blue" style="top:42px; left:42px;"></div>
+          <div class="win" style="top:76px; left:20px;"></div>
+        </div>
+        <div class="bldg b6">
+          <div class="win blue" style="top:24px; left:16px;"></div>
+          <div class="win" style="top:54px; left:38px;"></div>
+          <div class="win" style="top:84px; left:16px;"></div>
+        </div>
+      </div>
+      <div class="ground"></div>
+
+      <div class="hud-top">
+        <div class="hud-box-left">
+          <div class="hud-lvl-title" id="hudLvlTitle">Nivel 1 · Relajado · SIX SEVEN</div>
+          <div class="hud-lvl-sub">Speedrun 2027! · ¡Hazlo lo más rápido!</div>
+        </div>
+        <div class="hud-box-right">
+          <div class="hud-time-line"><span id="hudYear">2026</span> · ⏱ <span id="hudTime">--.-- s</span></div>
+          <div class="hud-rec-line">Récord <span id="hudRecLvl">N1</span>: <span id="hudBest">--</span> · ×<span id="hudTaps">0</span></div>
+        </div>
+      </div>
+
+      <div class="year-prefix">202</div>
+
+      <div class="cat-character">
+        <div class="cat-ear-l"></div>
+        <div class="cat-ear-r"></div>
+        <div class="cat-head">
+          <div class="cat-stripes"><span></span><span></span><span></span></div>
+          <div class="cat-brow-l"></div>
+          <div class="cat-brow-r"></div>
+          <div class="cat-eye-l"></div>
+          <div class="cat-eye-r"></div>
+          <div class="cat-nose"></div>
+          <div class="cat-smirk"></div>
+        </div>
+        <div class="cat-torso"></div>
+
+        <div class="paw-holder left-paw paw-up" id="paw6" onclick="tapMove('six')">
+          <div class="paw-digit">6</div>
+          <div class="paw-mitt"><span></span><span></span></div>
+        </div>
+
+        <div class="paw-holder right-paw paw-down" id="paw7" onclick="tapMove('seven')">
+          <div class="paw-digit">7</div>
+          <div class="paw-mitt"><span></span><span></span></div>
+        </div>
+      </div>
+      <div class="win-overlay" id="winOverlay">
+        <div class="boom-title">💥 ¡2027 FELIZ AÑO NUEVO! 💥</div>
+        <div class="boom-sub" id="winSummary">Tiempo final: --</div>
+      </div>
+    </div>
+
+    <select class="level-dropdown" id="levelDropdown" onchange="selectLevel(this.value)">
+      <option value="1">Nvl 1 · Relajado</option>
+      <option value="2">Nvl 2 · Desafío</option>
+      <option value="3">Nvl 3 · Extremo</option>
+      <option value="4">Nvl 4 · Súper Ultra Difícil</option>
+    </select>
+
+    <div class="pills-row">
+      <div class="pill-badge">Tiempo: <b id="pillTime">--.-- s</b></div>
+      <div class="pill-badge">Récord: <b id="pillBest">--</b></div>
+    </div>
+
+    <div>
+      <div class="progress-header">
+        <span id="progLabel">Nivel 1 · Relajado · 2027</span>
+        <b id="progPct">0 %</b>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progFill"></div>
+      </div>
+    </div>
+
+    <div class="action-row" id="playButtons">
+      <button class="btn-action" onclick="tapMove('six')">🖐 Subir 6</button>
+      <button class="btn-action" onclick="tapMove('seven')">🖐 Subir 7</button>
+      <button class="btn-reset-circle" onclick="resetGame()" title="Reiniciar">↻</button>
+    </div>
+
+    <div class="action-row" id="endButtons" style="display:none;">
+      <button class="btn-action" id="btnReplay" onclick="resetGame()">↺ Volver a jugar (<span id="replayLbl">Nvl 1 · Relajado</span>)</button>
+      <button class="btn-open-card" id="btnCopy" style="display:block;" onclick="copyResult()">📋 Copiar récord</button>
+    </div>
+  </div>
+  <script>
+    const LEVELS = {
+      1: { short: 'Nvl 1 · Relajado', full: 'Nivel 1 · Relajado', code: 'N1', gain: 6.2, drain: 1.1 },
+      2: { short: 'Nvl 2 · Desafío', full: 'Nivel 2 · Desafío', code: 'N2', gain: 4.8, drain: 1.75 },
+      3: { short: 'Nvl 3 · Extremo', full: 'Nivel 3 · Extremo', code: 'N3', gain: 3.3, drain: 2.85 },
+      4: { short: 'Nvl 4 · Súper Ultra Difícil', full: 'Nivel Súper Ultra Difícil', code: 'N4', gain: 2.8, drain: 3.55 }
+    };
+
+    let currentLvl = 1, energy = 0, taps = 0, lastSide = null, running = false, finished = false, startTime = 0, lastSec = 0, timerId = null;
+
+    const paw6 = document.getElementById('paw6');
+    const paw7 = document.getElementById('paw7');
+    const gameCanvas = document.getElementById('gameCanvas');
+    const winOverlay = document.getElementById('winOverlay');
+    const playButtons = document.getElementById('playButtons');
+    const endButtons = document.getElementById('endButtons');
+    const btnReplay = document.getElementById('btnReplay');
+    const btnCopy = document.getElementById('btnCopy');
+
+    let audioCtx = null;
+    function beep(freq, dur = 0.06, type = 'square') {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function fmt(sec) { return sec.toFixed(2).replace('.', ',') + ' s'; }
+    function bestKey(lvl) { return `sixseven_amigos_best_${lvl}`; }
+
+    function refreshBest() {
+      let val = '--';
+      try {
+        const s = localStorage.getItem(bestKey(currentLvl));
+        if (s) val = fmt(parseFloat(s));
+      } catch (e) {}
+      document.getElementById('hudBest').textContent = val;
+      document.getElementById('pillBest').textContent = val;
+    }
+
+    function selectLevel(val) {
+      currentLvl = parseInt(val, 10);
+      const cfg = LEVELS[currentLvl];
+      document.getElementById('hudLvlTitle').textContent = `${cfg.full} · SIX SEVEN`;
+      document.getElementById('hudRecLvl').textContent = cfg.code;
+      document.getElementById('progLabel').textContent = `${cfg.full} · 2027`;
+      document.getElementById('replayLbl').textContent = cfg.short;
+      resetGame();
+    }
+
+    function tapMove(side) {
+      if (finished) return;
+      if (!running) {
+        running = true;
+        startTime = performance.now();
+        timerId = setInterval(() => {
+          const el = (performance.now() - startTime) / 1000;
+          document.getElementById('hudTime').textContent = fmt(el);
+          document.getElementById('pillTime').textContent = fmt(el);
+        }, 30);
+      }
+
+      taps++;
+      document.getElementById('hudTaps').textContent = taps;
+
+      if (side === 'six') {
+        paw6.classList.add('paw-up'); paw6.classList.remove('paw-down');
+        paw7.classList.add('paw-down'); paw7.classList.remove('paw-up');
+      } else {
+        paw6.classList.add('paw-down'); paw6.classList.remove('paw-up');
+        paw7.classList.add('paw-up'); paw7.classList.remove('paw-down');
+      }
+
+      const cfg = LEVELS[currentLvl];
+      energy = Math.min(100, energy + ((lastSide !== side) ? cfg.gain : cfg.gain * 0.35));
+      lastSide = side;
+      beep((side === 'six' ? 340 : 450) + energy * 3);
+      updateBar();
+      if (energy >= 100) finishLevel();
+    }
+
+    function updateBar() {
+      const pct = Math.round(energy);
+      document.getElementById('progFill').style.width = pct + '%';
+      document.getElementById('progPct').textContent = pct + ' %';
+      if (pct > 75) gameCanvas.classList.add('shake');
+      else gameCanvas.classList.remove('shake');
+    }
+
+    function finishLevel() {
+      finished = true; running = false; clearInterval(timerId);
+      gameCanvas.classList.remove('shake');
+      document.getElementById('hudYear').textContent = '2027';
+
+      lastSec = (performance.now() - startTime) / 1000;
+      document.getElementById('hudTime').textContent = fmt(lastSec);
+      document.getElementById('pillTime').textContent = fmt(lastSec);
+
+      try {
+        const prev = localStorage.getItem(bestKey(currentLvl));
+        if (!prev || lastSec < parseFloat(prev)) {
+          localStorage.setItem(bestKey(currentLvl), lastSec.toFixed(2));
+        }
+      } catch (e) {}
+      refreshBest();
+
+      beep(150, 0.4, 'sawtooth');
+      spawnConfetti();
+
+      document.getElementById('winSummary').textContent = `${LEVELS[currentLvl].full} · Tiempo: ${fmt(lastSec)}`;
+      winOverlay.style.display = 'flex';
+      playButtons.style.display = 'none';
+      endButtons.style.display = 'flex';
+      btnCopy.textContent = '📋 Copiar récord';
+
+      btnReplay.disabled = true;
+      btnCopy.disabled = true;
+      setTimeout(() => {
+        btnReplay.disabled = false;
+        btnCopy.disabled = false;
+      }, 2000);
+    }
+
+    function copyResult() {
+      const txt = `😼💥 ¡Hice el SIX SEVEN 2027 en ${fmt(lastSec)} (${LEVELS[currentLvl].full})! ¿Quién me gana?`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => { btnCopy.textContent = '✅ ¡Copiado!'; });
+      }
+    }
+
+    function spawnConfetti() {
+      const colors = ['#ffd166', '#ff4d6d', '#00f5d4', '#ffffff', '#a8c7fa'];
+      for (let i = 0; i < 65; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = '50%'; p.style.top = '50%';
+        p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        gameCanvas.appendChild(p);
+        const a = Math.random() * Math.PI * 2;
+        const d = 50 + Math.random() * 190;
+        if (p.animate) {
+          p.animate([
+            { transform: 'translate(-50%, -50%) scale(1.2)', opacity: 1 },
+            { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px) scale(0.3)`, opacity: 0 }
+          ], { duration: 750 + Math.random() * 350, easing: 'ease-out' }).onfinish = () => p.remove();
+        } else { setTimeout(() => p.remove(), 800); }
+      }
+    }
+
+    function resetGame() {
+      running = false; finished = false; clearInterval(timerId);
+      energy = 0; taps = 0; lastSide = null;
+      document.getElementById('hudYear').textContent = '2026';
+      document.getElementById('hudTaps').textContent = '0';
+      document.getElementById('hudTime').textContent = '--.-- s';
+      document.getElementById('pillTime').textContent = '--.-- s';
+      winOverlay.style.display = 'none';
+      playButtons.style.display = 'flex';
+      endButtons.style.display = 'none';
+      btnReplay.disabled = false;
+      gameCanvas.classList.remove('shake');
+      updateBar();
+      refreshBest();
+    }
+
+    setInterval(() => {
+      if (running && !finished && energy > 0) {
+        energy = Math.max(0, energy - LEVELS[currentLvl].drain);
+        updateBar();
+      }
+    }, 100);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '6' || e.key === 'ArrowLeft') tapMove('six');
+      if (e.key === '7' || e.key === 'ArrowRight') tapMove('seven');
+    });
+
+    refreshBest();
+  </script>
+</body>
+</html>
